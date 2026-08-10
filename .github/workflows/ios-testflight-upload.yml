@@ -7,6 +7,11 @@ on:
         description: 'Unique App Store build number'
         required: true
         default: '11'
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/testflight-build-11.trigger'
 
 permissions:
   contents: read
@@ -28,7 +33,7 @@ jobs:
       IOS_DIST_CERT_PASSWORD: ${{ secrets.IOS_DIST_CERT_PASSWORD }}
       IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
       APP_VERSION: '1.0.0'
-      BUILD_NUMBER: ${{ inputs.build_number }}
+      BUILD_NUMBER: ${{ inputs.build_number || '11' }}
       BUNDLE_ID: 'de.freiraum.parking'
 
     steps:
@@ -221,7 +226,7 @@ jobs:
           set -euo pipefail
           cat > build/ios/ExportOptions.plist <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0.dtd">
           <plist version="1.0">
           <dict>
             <key>method</key>
