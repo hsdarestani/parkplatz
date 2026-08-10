@@ -10,6 +10,7 @@ import '../../booking/data/repositories.dart';
 import '../../host/data/host_repository.dart';
 import '../../marketplace/data/marketplace_repository.dart';
 import '../../parking/data/providers.dart';
+import '../data/account_controls_repository.dart';
 import '../data/profile_repository.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
@@ -277,10 +278,22 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 onTap: () => context.go('/trust'),
               ),
               _ActionTile(
+                icon: Icons.security_outlined,
+                title: 'Sicherheit & Datenschutz',
+                subtitle: 'Passwort, Datenexport und Kontoeinstellungen verwalten',
+                onTap: () => context.go('/account/security'),
+              ),
+              _ActionTile(
                 icon: Icons.privacy_tip_outlined,
                 title: 'Datenschutz & Rechtliches',
                 subtitle: 'Datenschutz, Bedingungen und Impressum öffnen',
                 onTap: () => context.go('/legal/privacy'),
+              ),
+              _ActionTile(
+                icon: Icons.delete_forever_outlined,
+                title: 'Konto löschen',
+                subtitle: 'FREIRAUM Konto und persönliche Profildaten dauerhaft löschen',
+                onTap: _deleteAccount,
               ),
               _ActionTile(
                 icon: Icons.logout_rounded,
@@ -362,6 +375,71 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         );
       }
     }
+  }
+
+  Future<void> _deleteAccount() async {
+    final password = TextEditingController();
+    final confirmation = TextEditingController();
+    final submitted = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Konto endgültig löschen?'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              'Diese Aktion deaktiviert dein Konto dauerhaft und entfernt deine persönlichen Profildaten. Gib dein Passwort und DELETE ein, um fortzufahren.',
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: password,
+              obscureText: true,
+              decoration: const InputDecoration(labelText: 'Passwort'),
+            ),
+            TextField(
+              controller: confirmation,
+              autocorrect: false,
+              decoration: const InputDecoration(labelText: 'DELETE'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Abbrechen'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+            ),
+            onPressed: () => Navigator.pop(
+              dialogContext,
+              confirmation.text.trim() == 'DELETE',
+            ),
+            child: const Text('Konto endgültig löschen'),
+          ),
+        ],
+      ),
+    );
+
+    if (submitted == true) {
+      try {
+        await ref
+            .read(accountControlsRepositoryProvider)
+            .deleteAccount(password.text);
+        await ref.read(authRepositoryProvider).logout();
+        if (mounted) context.go('/login?account=deleted');
+      } catch (error) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(error.toString())),
+          );
+        }
+      }
+    }
+
+    password.dispose();
+    confirmation.dispose();
   }
 
   Future<void> _logout() async {
