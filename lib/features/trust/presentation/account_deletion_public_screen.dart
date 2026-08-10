@@ -1,37 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../config/design_tokens.dart';
 
 class AccountDeletionPublicScreen extends StatelessWidget {
   const AccountDeletionPublicScreen({super.key});
-
-  static const supportEmail = 'app@aplus-solution.de';
-
-  Future<void> _requestDeletion(BuildContext context) async {
-    final uri = Uri(
-      scheme: 'mailto',
-      path: supportEmail,
-      queryParameters: {
-        'subject': 'FREIRAUM – Konto löschen',
-        'body': 'Hallo FREIRAUM Team,\n\nich möchte mein FREIRAUM Konto und die damit verbundenen personenbezogenen Daten löschen lassen.\n\nE-Mail-Adresse des Kontos: \n\nViele Grüße',
-      },
-    );
-    if (!await launchUrl(uri)) {
-      await Clipboard.setData(const ClipboardData(text: supportEmail));
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'E-Mail-Adresse wurde kopiert. Bitte sende deine Löschanfrage an app@aplus-solution.de.',
-            ),
-          ),
-        );
-      }
-    }
-  }
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -67,13 +40,13 @@ class AccountDeletionPublicScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Icon(
-                              Icons.delete_outline_rounded,
+                              Icons.delete_forever_outlined,
                               size: 44,
                               color: T.success,
                             ),
                             SizedBox(height: 16),
                             Text(
-                              'Löschung deines FREIRAUM Kontos anfordern',
+                              'FREIRAUM Konto dauerhaft löschen',
                               style: TextStyle(
                                 fontSize: 24,
                                 fontWeight: FontWeight.w900,
@@ -81,7 +54,7 @@ class AccountDeletionPublicScreen extends StatelessWidget {
                             ),
                             SizedBox(height: 12),
                             Text(
-                              'FREIRAUM wird von der A+ Solution GmbH betrieben. Du kannst die Löschung deines Kontos auch dann anfordern, wenn du keinen Zugriff mehr auf die App hast.',
+                              'Du kannst die Löschung deines Kontos direkt in FREIRAUM starten und abschließen. Eine E-Mail an den Support ist dafür nicht erforderlich.',
                             ),
                           ],
                         ),
@@ -101,39 +74,14 @@ class AccountDeletionPublicScreen extends StatelessWidget {
                                 ),
                               ),
                               SizedBox(height: 12),
-                              Text('1. Sende die Anfrage von der E-Mail-Adresse deines FREIRAUM Kontos.'),
+                              Text('1. Melde dich mit deinem FREIRAUM Konto an.'),
                               SizedBox(height: 8),
-                              Text('2. Wir prüfen die Kontozuordnung und bestätigen die Anfrage bei Bedarf.'),
+                              Text('2. Öffne Profil und wähle „Konto löschen“.'),
                               SizedBox(height: 8),
-                              Text('3. Das Konto und die damit verbundenen personenbezogenen Daten werden gelöscht oder anonymisiert. Daten, die wir aufgrund gesetzlicher Pflichten aufbewahren müssen, werden nur im erforderlichen Umfang gespeichert.'),
+                              Text('3. Bestätige die Löschung mit deinem Passwort und dem Wort DELETE.'),
+                              SizedBox(height: 8),
+                              Text('4. Dein Konto wird dauerhaft deaktiviert und persönliche Profildaten werden gelöscht oder anonymisiert. Daten, die aufgrund gesetzlicher Pflichten aufbewahrt werden müssen, bleiben nur im erforderlichen Umfang erhalten.'),
                             ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Card(
-                        child: ListTile(
-                          leading: const Icon(Icons.email_outlined),
-                          title: const Text(
-                            supportEmail,
-                            style: TextStyle(fontWeight: FontWeight.w800),
-                          ),
-                          subtitle: const Text('Kontakt für Konto- und Datenschutzanfragen'),
-                          trailing: IconButton(
-                            tooltip: 'E-Mail kopieren',
-                            onPressed: () async {
-                              await Clipboard.setData(
-                                const ClipboardData(text: supportEmail),
-                              );
-                              if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text('E-Mail-Adresse kopiert.'),
-                                  ),
-                                );
-                              }
-                            },
-                            icon: const Icon(Icons.copy_rounded),
                           ),
                         ),
                       ),
@@ -141,9 +89,9 @@ class AccountDeletionPublicScreen extends StatelessWidget {
                       SizedBox(
                         height: 52,
                         child: FilledButton.icon(
-                          onPressed: () => _requestDeletion(context),
-                          icon: const Icon(Icons.send_outlined),
-                          label: const Text('Löschanfrage per E-Mail senden'),
+                          onPressed: () => context.go('/account/security'),
+                          icon: const Icon(Icons.delete_forever_outlined),
+                          label: const Text('Konto in FREIRAUM löschen'),
                         ),
                       ),
                       const SizedBox(height: 12),
